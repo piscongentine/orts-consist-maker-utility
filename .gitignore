@@ -1,0 +1,8 @@
+# build output (the setup .exe in the repo root is the published copy)
+build/
+dist/
+*.pdb
+# local test output
+selftest-report.txt
+*.log
+assets/logo_square_backup.png

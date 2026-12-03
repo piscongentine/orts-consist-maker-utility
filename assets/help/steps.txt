@@ -1,0 +1,26 @@
+# ORTS Consist Maker Utility - How it works. tutorial|key|title|subtitle  /  step|image|x,y,w,h|caption  (coordinates in the 1360x860 window)
+tutorial|auto|Make a Rajdhani in 3 clicks|Create automatically
+step|auto.png|274,193,270,56|Pick the train type: real Indian Railways formations (Rajdhani, Shatabdi, Superfast, Express).
+step|auto.png|585,213,292,32|Choose the loco. Type part of its name to search your TRAINSET.
+step|auto.png|585,333,110,35|Pick LHB or ICF coaches. The right classes are chosen for you.
+step|auto.png|260,657,1078,120|The rake appears with real pictures and coach numbers (H1, A1, B1...). Save it and it is ready for Open Rails.
+tutorial|edit|Edit any consist|Consist manager
+step|manager.png|274,250,293,50|Pick a consist from the list (or search with Ctrl+F).
+step|manager.png|816,386,214,88|Click a unit to select it. Right-click: Replace, Delete, Add coach / loco before or after, Copy, Paste, Flip.
+step|manager.png|610,660,300,90|Or replace it here: just this unit, or every unit like it.
+step|manager.png|600,273,485,36|Save changes. A backup of the old consist is always kept.
+tutorial|bulk|Change many consists at once|Bulk replacer
+step|replacer.png|274,211,290,36|Tick the consists to change, or press Only affected.
+step|replacer.png|617,198,700,36|Choose one of 7 modes: loco, coach, class, ICF to LHB, repair, reverse, insert / remove.
+step|replacer.png|603,478,725,330|Compare Before and After side by side before you commit.
+step|replacer.png|618,397,176,36|Apply. Overwrite with backups, or save as copies with a suffix.
+tutorial|statics|Fix activity statics|Activity statics
+step|statics.png|274,276,302,48|Pick an activity. Tick the filter to see only activities with missing stock.
+step|statics.png|628,316,358,50|Pick a static (parked) consist. Edit it in the strip like any consist.
+step|statics.png|1033,365,290,140|Choose LHB / ICF and a loco, then Repair this activity, or Repair ALL in one go.
+step|statics.png|628,473,255,76|Add a new static at a platform or siding, fill it from a consist, or delete one.
+tutorial|planner|Fit the platform|Platform planner
+step|planner.png|274,168,370,128|Choose the route and the path your train runs on.
+step|planner.png|274,388,350,186|Tick the stations where it stops (short staff halts start unticked).
+step|planner.png|676,268,660,155|See how many LHB or ICF coaches fit the shortest ticked platform.
+step|planner.png|676,448,660,362|Your consists that fit are listed first. Click one to open it.
