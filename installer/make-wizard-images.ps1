@@ -18,7 +18,7 @@ function New-Side($w, $h, $file) {
   $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = 'Center'
   $g.DrawString("ORTS Consist`nMaker Utility", $f1, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF 0, ([float](190 * $s)), $w, ([float](40 * $s))), $sf)
   $orange = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(34, 211, 255))
-  $g.DrawString('v1.0.0 · First Rake', $f2, $orange, (New-Object System.Drawing.RectangleF 0, ([float](232 * $s)), $w, ([float](16 * $s))), $sf)
+  $g.DrawString('v1.0.1 · First Rake', $f2, $orange, (New-Object System.Drawing.RectangleF 0, ([float](232 * $s)), $w, ([float](16 * $s))), $sf)
   $muted = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(140, 157, 186))
   $g.DrawString("by Piscongentine`nMade in Bharat", $f2, $muted, (New-Object System.Drawing.RectangleF 0, ([float](262 * $s)), $w, ([float](40 * $s))), $sf)
   # tricolour strip

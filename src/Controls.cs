@@ -1,4 +1,4 @@
-// ORTS Consist Maker Utility - shared controls: searchable stock picker, consist strip with slider, search box.
+﻿// ORTS Consist Maker Utility - shared controls: searchable stock picker, consist strip with slider, search box.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -451,6 +451,16 @@ namespace ConsistMaker
             m.Items.Add(new Separator());
             add("Undo", "Ctrl+Z", Undo, undo.Count > 0);
             add("Redo", "Ctrl+Y", Redo, redo.Count > 0);
+            return m;
+        }
+
+        /// <summary>Test aid: the right-click menu of a unit, opened, so it can be pictured.</summary>
+        public ContextMenu OpenMenuForTest(int idx)
+        {
+            if (shown == null || idx >= shown.Units.Count) return null;
+            ContextMenu m = Menu(idx);
+            m.PlacementTarget = this;
+            m.IsOpen = true;
             return m;
         }
 

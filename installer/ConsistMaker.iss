@@ -2,7 +2,7 @@
 ; Build: run build-setup.ps1 (needs Inno Setup 6)
 
 #define AppName "ORTS Consist Maker Utility"
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.1"
 #define AppVersionName "First Rake"
 #define Publisher "Piscongentine"
 #define RepoUrl "https://github.com/piscongentine/orts-consist-maker-utility"

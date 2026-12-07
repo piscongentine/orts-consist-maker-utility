@@ -1,4 +1,4 @@
-// ORTS Consist Maker Utility - Bulk replacer: side-by-side before / after workspace with 7 modes over many consists.
+﻿// ORTS Consist Maker Utility - Bulk replacer: side-by-side before / after workspace with 7 modes over many consists.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -129,6 +129,13 @@ namespace ConsistMaker
         }
 
         /// <summary>Test aid: mode 4 (switch family) on every consist, first one focused.</summary>
+        /// <summary>Test aid: every mode twice, then a data refresh (each rebuilds the options).</summary>
+        public void TestAllModes()
+        {
+            for (int round = 0; round < 2; round++) for (int m = 0; m < mode.Items.Count; m++) mode.SelectedIndex = m;
+            OnData();
+        }
+
         public void TestSetup()
         {
             mode.SelectedIndex = 3; famL.IsChecked = true;

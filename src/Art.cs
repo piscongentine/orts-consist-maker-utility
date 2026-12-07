@@ -1,4 +1,4 @@
-// ORTS Consist Maker Utility - night train art rendered from the user's own rolling stock (no third-party
+﻿// ORTS Consist Maker Utility - night train art rendered from the user's own rolling stock (no third-party
 // pictures are shipped): Vande Bharat if present, otherwise a loco + coaches. Glow, headlights, light trails.
 using System;
 using System.Collections.Generic;
@@ -89,7 +89,7 @@ namespace ConsistMaker
                         if (hh == null) { Render(hu, out hh, out tmp); if (hh != null) Thumbs.SavePng(hh, HomeFile(hk)); }
                         if (ss == null) { Render(su, out tmp, out ss); if (ss != null) Thumbs.SavePng(ss, SideFile(sk)); }
                     }
-                    catch (Exception ex) { try { File.AppendAllText(System.IO.Path.Combine(Settings.Dir, "error.log"), DateTime.Now + "  art: " + ex + Environment.NewLine); } catch { } }
+                    catch (Exception ex) { AppLog.Write("art", ex); }
                     ui.BeginInvoke(new Action(() => done(hh, ss)));
                 });
             });

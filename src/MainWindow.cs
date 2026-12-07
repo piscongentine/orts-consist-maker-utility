@@ -16,7 +16,7 @@ namespace ConsistMaker
     public static class AppInfo
     {
         public const string Name = "ORTS CONSIST MAKER UTILITY";
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
         public const string VersionName = "First Rake";
         public const string Author = "Piscongentine";
     }
@@ -257,7 +257,7 @@ namespace ConsistMaker
             Action step = null;
             step = () =>
             {
-                if (i >= keys.Length) { t.Stop(); Close(); return; }
+                if (i >= keys.Length) { t.Stop(); try { ReloadConsists(); Replacer.TestAllModes(); ReloadConsists(); } catch (Exception ex) { File.AppendAllText(Path.Combine(ShotDir, "errors.txt"), "reload after save: " + ex + Environment.NewLine); } Close(); return; }
                 string k = keys[i++];
                 Go(k);
                 if (k == "manager" && Consists.Count > 0) { Manager.SelectConsist(Consists.First(c => c.Units.Count > 5).Path); Dispatcher.BeginInvoke(new Action(() => Manager.ClickUnitForTest(1)), System.Windows.Threading.DispatcherPriority.ApplicationIdle); }
@@ -281,6 +281,24 @@ namespace ConsistMaker
                     using (FileStream fs = File.Create(Path.Combine(ShotDir, i.ToString("00") + "_" + k + ".png"))) enc.Save(fs);
                 }
                 catch (Exception ex) { File.AppendAllText(Path.Combine(ShotDir, "errors.txt"), k + ": " + ex + "\r\n"); }
+                if (k == "manager")
+                {   // picture of the right-click menu of a unit (it opens in its own popup window)
+                    try
+                    {
+                        ContextMenu m = Manager.MenuForTest(1);
+                        if (m != null)
+                        {
+                            m.UpdateLayout();
+                            System.Windows.Media.Imaging.RenderTargetBitmap mb = new System.Windows.Media.Imaging.RenderTargetBitmap(Math.Max(1, (int)m.ActualWidth), Math.Max(1, (int)m.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+                            mb.Render(m);
+                            System.Windows.Media.Imaging.PngBitmapEncoder me = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                            me.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(mb));
+                            using (FileStream fs = File.Create(Path.Combine(ShotDir, "menu.png"))) me.Save(fs);
+                            m.IsOpen = false;
+                        }
+                    }
+                    catch (Exception ex) { File.AppendAllText(Path.Combine(ShotDir, "errors.txt"), "menu: " + ex + Environment.NewLine); }
+                }
                 step();
             };
             step();
@@ -306,7 +324,11 @@ namespace ConsistMaker
                 int broken = Repair.Scan(Lib, Consists).Count;
                 SetStatus(Lib.Locos.Count() + " locos  ·  " + Lib.Coaches.Count() + " coaches / wagons  ·  " + Consists.Count + " consists" + (broken > 0 ? "  ·  " + broken + " need repair" : ""));
                 statusRight.Text = Lib.TrainsFolder;
-                foreach (Page p in pages.Values) p.OnData();
+                foreach (Page p in pages.Values)
+                {
+                    try { p.OnData(); }
+                    catch (Exception ex) { AppLog.Write("refresh of " + p.GetType().Name, ex); }
+                }
                 Art.Get(Lib, (h, sa) => { if (sa != null) { sideArt.Source = sa; Theme.FadeIn(sideArt, 900, 0); } Home.SetArt(h); if (h != null) pageArt.Source = h; });
                 if (ShotDir == null) Thumbs.Prewarm(Lib.All);
                 if (current != null) current.OnShow();
@@ -317,7 +339,12 @@ namespace ConsistMaker
         public void ReloadConsists()
         {
             Consists = Repair.LoadAll(Lib);
-            foreach (Page p in pages.Values) p.OnData();
+            // one page failing to refresh must not stop the others (or the "Saved" message after a save)
+            foreach (Page p in pages.Values)
+            {
+                try { p.OnData(); }
+                catch (Exception ex) { AppLog.Write("refresh of " + p.GetType().Name, ex); }
+            }
         }
 
         class Hit
@@ -419,8 +446,9 @@ namespace ConsistMaker
             app.DispatcherUnhandledException += (s, e) =>
             {
                 e.Handled = true;
-                try { File.AppendAllText(Path.Combine(Settings.Dir, "error.log"), DateTime.Now + "  " + e.Exception + "\r\n\r\n"); } catch { }
-                Dialog.Show(app.MainWindow, "Something went wrong", e.Exception.Message + "\r\n\r\nThe details were written to " + Path.Combine(Settings.Dir, "error.log"));
+                string logged = AppLog.Write("unexpected error", e.Exception);
+                Dialog.Show(app.MainWindow, "Something went wrong", e.Exception.Message + Environment.NewLine + Environment.NewLine +
+                    (logged != null ? "The details were written to " + logged : "The details could not be written to a log file."));
             };
             Settings st = Settings.Load();
             if (trains != null && Directory.Exists(trains)) st.TrainsFolder = trains;

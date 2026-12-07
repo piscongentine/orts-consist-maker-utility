@@ -1,4 +1,4 @@
-// ORTS Consist Maker Utility - theme helpers, small UI factories, animations, dialogs.
+﻿// ORTS Consist Maker Utility - theme helpers, small UI factories, animations, dialogs.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -99,15 +99,37 @@ namespace ConsistMaker
         public static StackPanel Row(params UIElement[] kids)
         {
             StackPanel p = new StackPanel { Orientation = Orientation.Horizontal };
-            foreach (UIElement k in kids) p.Children.Add(k);
+            foreach (UIElement k in kids) p.Children.Add(Detach(k));
             return p;
+        }
+
+        /// <summary>
+        /// Takes a control out of the panel / border / content it is in now, so it can be placed again.
+        /// Pages that rebuild a part of their layout (e.g. after a save) reuse their controls; WPF refuses a control
+        /// that still has a parent ("Specified element is already the logical child of another element").
+        /// </summary>
+        public static T Detach<T>(T element) where T : UIElement
+        {
+            if (element == null) return null;
+            DependencyObject parent = LogicalTreeHelper.GetParent(element) ?? System.Windows.Media.VisualTreeHelper.GetParent(element);
+            Panel panel = parent as Panel;
+            if (panel != null) { panel.Children.Remove(element); return element; }
+            Decorator decorator = parent as Decorator;
+            if (decorator != null) { if (decorator.Child == element) decorator.Child = null; return element; }
+            ContentControl content = parent as ContentControl;
+            if (content != null) { if (content.Content == element) content.Content = null; return element; }
+            ContentPresenter presenter = parent as ContentPresenter;
+            if (presenter != null) { if (presenter.Content == element) presenter.Content = null; return element; }
+            ItemsControl items = parent as ItemsControl;
+            if (items != null) items.Items.Remove(element);
+            return element;
         }
 
         public static StackPanel Field(string label, UIElement control)
         {
             StackPanel p = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
             p.Children.Add(new TextBlock { Text = label, FontFamily = SmallFont, Foreground = B("#8FB3C7"), FontSize = 12, Margin = new Thickness(0, 0, 0, 4) });
-            p.Children.Add(control);
+            p.Children.Add(Detach(control));
             return p;
         }
 
@@ -212,6 +234,31 @@ namespace ConsistMaker
             };
             w.ShowDialog();
             return result;
+        }
+    }
+
+    /// <summary>The error log. Writes with file sharing (Help reads it too) and falls back to %TEMP% when needed.</summary>
+    public static class AppLog
+    {
+        public static string File { get { return Path.Combine(Settings.Dir, "error.log"); } }
+
+        /// <summary>Appends a dated entry; returns the file it went into (null if nothing could be written).</summary>
+        public static string Write(string what, Exception error)
+        {
+            string text = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + what + (error == null ? "" : ": " + error) + Environment.NewLine + Environment.NewLine;
+            foreach (string path in new[] { File, Path.Combine(Path.GetTempPath(), "ORTS Consist Maker error.log") })
+            {
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(path));
+                    using (FileStream fs = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete))
+                    using (StreamWriter w = new StreamWriter(fs, new System.Text.UTF8Encoding(false)))
+                        w.Write(text);
+                    return path;
+                }
+                catch { }
+            }
+            return null;
         }
     }
 

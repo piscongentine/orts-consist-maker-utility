@@ -1,4 +1,4 @@
-// ORTS Consist Maker Utility - Help: report a bug as a GitHub issue, or send a suggestion by email (both with app / PC details).
+﻿// ORTS Consist Maker Utility - Help: report a bug as a GitHub issue, or send a suggestion by email (both with app / PC details).
 using System;
 using System.IO;
 using System.Linq;
@@ -25,8 +25,11 @@ namespace ConsistMaker
             try
             {
                 if (!File.Exists(ErrorLog)) return "(none)";
-                string[] lines = File.ReadAllLines(ErrorLog);
-                var heads = lines.Where(l => l.Length > 20 && char.IsDigit(l[0]) && l[2] == '-').Select(l => l.Length > 220 ? l.Substring(0, 220) + "…" : l).ToList();
+                string[] lines;
+                using (FileStream fs = new FileStream(ErrorLog, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                using (StreamReader r = new StreamReader(fs))
+                    lines = r.ReadToEnd().Split(new[] { Environment.NewLine, "\n" }, StringSplitOptions.None);
+                var heads = lines.Where(l => l.Length > 20 && char.IsDigit(l[0]) && (l[2] == '-' || l[4] == '-')).Select(l => l.Length > 220 ? l.Substring(0, 220) + "…" : l).ToList();
                 if (heads.Count == 0) return "(none)";
                 return string.Join(Environment.NewLine, heads.Skip(Math.Max(0, heads.Count - n)));
             }

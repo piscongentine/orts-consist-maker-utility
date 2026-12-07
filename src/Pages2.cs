@@ -1,4 +1,4 @@
-// ORTS Consist Maker Utility - manual (classic) editor, consist manager, About.
+﻿// ORTS Consist Maker Utility - manual (classic) editor, consist manager, About.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -447,6 +447,7 @@ namespace ConsistMaker
         void UpdateButtons() { saveBtn.IsEnabled = dirty; revertBtn.IsEnabled = dirty; }
 
         public void ClickUnitForTest(int i) { strip.Select(i); UnitClicked(i); }
+        public ContextMenu MenuForTest(int i) { strip.Editable = true; return strip.OpenMenuForTest(i); }
 
         void UnitClicked(int i)
         {

@@ -1,4 +1,4 @@
-// ORTS Consist Maker Utility - extras: consist stats + checks, favourites / recent, coach chart PNG, packs (zip), compare.
+﻿// ORTS Consist Maker Utility - extras: consist stats + checks, favourites / recent, coach chart PNG, packs (zip), compare.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -197,7 +197,7 @@ namespace ConsistMaker
                 Thumbs.SavePng(rtb, file);
                 return true;
             }
-            catch (Exception ex) { try { File.AppendAllText(Path.Combine(Settings.Dir, "error.log"), DateTime.Now + "  chart: " + ex + Environment.NewLine); } catch { } return false; }
+            catch (Exception ex) { AppLog.Write("chart", ex); return false; }
         }
     }
 
